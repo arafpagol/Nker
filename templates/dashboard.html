@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRYX V1 - Control Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a0a 50%, #0f0f1a 100%);
+            z-index: -2;
+        }
+        
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .animated-element {
+            position: absolute;
+            border: 1px solid rgba(255, 51, 51, 0.1);
+            border-radius: 50%;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            33% { transform: translateY(-30px) translateX(20px); }
+            66% { transform: translateY(30px) translateX(-20px); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 51, 51, 0.1); }
+            50% { box-shadow: 0 0 40px rgba(255, 51, 51, 0.3); }
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ff3333;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: particle-float 15s infinite;
+        }
+        
+        @keyframes particle-float {
+            0% { 
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { 
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 25px;
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid #ff3333;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(255, 51, 51, 0.1);
+            border: 1px solid rgba(255, 51, 51, 0.2);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .title {
+            font-size: 2.8rem;
+            color: #ff3333;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(255, 51, 51, 0.5);
+            font-weight: 900;
+        }
+        
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-name {
+            color: #e0e0e0;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .tier-badge {
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.3);
+        }
+        
+        .tier-free {
+            background: rgba(100, 100, 200, 0.2);
+            color: #6464ff;
+            border: 2px solid #6464ff;
+        }
+        
+        .tier-vip {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+        }
+        
+        .tier-owner {
+            background: rgba(255, 51, 51, 0.2);
+            color: #ff3333;
+            border: 2px solid #ff3333;
+        }
+        
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .invite-btn {
+            padding: 10px 20px;
+            background: rgba(100, 150, 255, 0.2);
+            color: #6496ff;
+            border: 2px solid #6496ff;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+        
+        .invite-btn:hover {
+            background: rgba(100, 150, 255, 0.3);
+            box-shadow: 0 0 20px rgba(100, 150, 255, 0.4);
+        }
+        
+        .logout-btn {
+            padding: 10px 20px;
+            background: rgba(255, 51, 51, 0.2);
+            color: #ff3333;
+            border: 2px solid #ff3333;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 51, 51, 0.3);
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.4);
+        }
+
+        /* Tier toggle */
+        .tier-toggle {
+            display: inline-flex;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.06);
+        }
+        .tier-toggle button {
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            color: #ddd;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: all 0.15s;
+        }
+        .tier-toggle button.active {
+            background: rgba(255,51,51,0.12);
+            color: #ffcccc;
+            box-shadow: 0 0 10px rgba(255,51,51,0.06);
+        }
+        .tier-toggle button.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(18, 18, 24, 0.7);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 51, 51, 0.15);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 51, 51, 0.05);
+        }
+        
+        .section-title {
+            font-size: 1.6rem;
+            color: #ff3333;
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+            border-bottom: 3px solid rgba(255, 51, 51, 0.3);
+            padding-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .input-field {
+            flex: 1;
+            padding: 14px 18px;
+            background: rgba(10, 10, 10, 0.8);
+            border: 2px solid rgba(255, 51, 51, 0.2);
+            color: #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #ff3333;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.3), inset 0 0 10px rgba(255, 51, 51, 0.1);
+            background: rgba(20, 20, 30, 0.8);
+        }
+        
+        .input-field::placeholder {
+            color: #666;
+        }
+        
+        textarea.input-field {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn.small {
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: rgba(26, 77, 122, 0.8);
+            color: #6496ff;
+            border: 2px solid #6496ff;
+            box-shadow: 0 0 20px rgba(100, 150, 255, 0.2);
+        }
+        
+        .btn-primary:hover {
+            background: rgba(31, 90, 143, 0.9);
+            box-shadow: 0 0 40px rgba(100, 150, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: rgba(102, 17, 17, 0.8);
+            color: #ff3333;
+            border: 2px solid #ff3333;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.2);
+        }
+        
+        .btn-danger:hover {
+            background: rgba(119, 17, 17, 0.9);
+            box-shadow: 0 0 40px rgba(255, 51, 51, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .btn-large {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.02rem;
+            margin-top: 20px;
+        }
+        
+        .guild-info {
+            padding: 18px;
+            background: rgba(15, 31, 15, 0.6);
+            border: 2px solid rgba(0, 255, 0, 0.3);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #00ff00;
+            display: none;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+        
+        .guild-info.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .guild-info p {
+            margin: 8px 0;
+            font-weight: bold;
+        }
+        
+        .mode-description {
+            color: #aaa;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-size: 1.05rem;
+        }
+        
+        .mode-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-box {
+            padding: 20px;
+            background: rgba(26, 26, 26, 0.6);
+            border: 2px solid rgba(255, 51, 51, 0.2);
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 51, 51, 0.5);
+            background: rgba(34, 34, 34, 0.7);
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.2);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            color: #ff3333;
+            font-weight: bold;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+            padding: 18px;
+            background: rgba(10, 10, 10, 0.6);
+            border-left: 5px solid #ff3333;
+            border-radius: 8px;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .control-group:hover {
+            background: rgba(21, 21, 21, 0.7);
+            border-left-color: #ff5555;
+            box-shadow: inset 0 0 20px rgba(255, 51, 51, 0.05);
+        }
+        
+        .control-title {
+            font-size: 1.05rem;
+            color: #ffd700;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+        
+        .control-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .status-box {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(15, 31, 15, 0.6);
+            border: 3px solid #00ff00;
+            border-radius: 8px;
+            color: #00ff00;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.15), inset 0 0 20px rgba(0, 255, 0, 0.05);
+            backdrop-filter: blur(5px);
+        }
+        
+        .status-box.show {
+            display: block;
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .status-box h3 {
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            font-size: 1.3rem;
+        }
+        
+        .result-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(10, 10, 10, 0.7);
+            border-left: 4px solid #00ff00;
+            border-radius: 4px;
+            font-weight: bold;
+            animation: fadeIn 0.3s ease-out;
+            backdrop-filter: blur(3px);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .modal {
+            width: 420px;
+            max-width: 95%;
+            background: #0f0f12;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,51,51,0.12);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+        .modal h3 { color: #ff6666; margin-bottom: 10px; }
+        .modal .row { margin-bottom: 10px; }
+        .modal label { display:block; font-size: 0.85rem; color:#ccc; margin-bottom:6px; }
+        .modal input, .modal select, .modal textarea { width:100%; padding:8px 10px; border-radius:6px; background:#080809; color:#eee; border:1px solid rgba(255,255,255,0.04); }
+        .modal .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
+        .overlay-loading { position: fixed; inset:0; background: rgba(5,5,5,0.8); color: #fff; z-index: 10000; display:none; align-items:center; justify-content:center; flex-direction:column; }
+        .overlay-loading .spinner { width:60px; height:60px; border-radius:50%; border:6px solid rgba(255,255,255,0.08); border-top-color:#ff3333; animation:spin 1s linear infinite; margin-bottom:12px; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .title { font-size: 2rem; }
+            .mode-stats { grid-template-columns: 1fr; }
+            .control-inputs { grid-template-columns: 1fr; }
+            .stat-value { font-size: 1.5rem; }
+            .header { flex-direction: column; gap: 15px; }
+            .header-buttons { width: 100%; gap: 10px; }
+            .invite-btn, .logout-btn { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+    <div class="bg-animation" id="bgAnimation"></div>
+    <div class="overlay-loading" id="overlayLoading"><div class="spinner"></div><div id="overlayText">Redirecting to Discord...</div></div>
+    
+    <div class="content">
+        <div class="header">
+            <div class="header-left">
+                <h1 class="title">KRYX V1</h1>
+                <div class="user-section">
+                    <span class="user-name">{{ user.username }}</span>
+                    <span class="tier-badge tier-{{ tier.lower() }}">{{ tier }}</span>
+                </div>
+                <!-- Tier toggle -->
+                <div style="margin-left:14px;">
+                    <div class="tier-toggle" id="tierToggle">
+                        <button id="btnFree" class="">FREE</button>
+                        <button id="btnVip" class="">VIP</button>
+                    </div>
+                </div>
+            </div>
+            <div class="header-buttons">
+                <a href="https://discord.com/oauth2/authorize?client_id=1515778808643588276&permissions=8&scope=bot" target="_blank" id="inviteBtn" class="invite-btn">INVITE BOT</a>
+                <a href="{{ url_for('logout') }}" class="logout-btn">LOGOUT</a>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Guild Selection -->
+            <div class="section">
+                <h2 class="section-title">SELECT TARGET SERVER</h2>
+                <div class="input-group">
+                    <input type="text" id="guildId" placeholder="Enter Guild ID" class="input-field">
+                    <button onclick="selectGuild()" class="btn btn-primary small">SELECT GUILD</button>
+                </div>
+                <div id="guildInfo" class="guild-info">
+                    <p id="guildName"></p>
+                    <p id="guildMembers"></p>
+                </div>
+            </div>
+
+            {% if tier.upper() == 'FREE' %}
+            <!-- FREE MODE -->
+            <div class="section">
+                <h2 class="section-title">FREE AUTO NUKE MODE</h2>
+                <p class="mode-description">Automatic destruction with preset configuration - Lightning fast!</p>
+                
+                <div class="mode-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">CHANNELS</div>
+                        <div class="stat-value">500</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">SPAM/CH</div>
+                        <div class="stat-value">10</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">CONCURRENCY</div>
+                        <div class="stat-value">1000x</div>
+                    </div>
+                </div>
+
+                <button onclick="executeNuke()" class="btn btn-danger btn-large">
+                    AUTO NUKE NOW
+                </button>
+
+                <div id="nukeStatus" class="status-box">
+                    <h3>NUKE PROGRESS</h3>
+                    <div class="result-item">Deleted Channels: <span id="deletedCh">0</span></div>
+                    <div class="result-item">Created Channels: <span id="createdCh">0</span></div>
+                    <div class="result-item">Spam Messages: <span id="spamMsg">0</span></div>
+                    <div class="result-item">Kicked Members: <span id="kickedMembers">0</span></div>
+                    <div class="result-item">Banned Members: <span id="bannedMembers">0</span></div>
+                </div>
+            </div>
+
+            {% elif tier.upper() == 'VIP' or tier.upper() == 'OWNER' %}
+            <!-- VIP MODE -->
+            <div class="section">
+                <h2 class="section-title">VIP CUSTOMIZE MODE</h2>
+                <p class="mode-description">Full customization with individual controls - Total control at your fingertips!</p>
+
+                <div class="control-group">
+                    <div>
+                        <div class="control-title">CREATE CHANNELS</div>
+                        <div style="color:#aaa; font-size:0.9rem;">Small popup for count/name/type</div>
+                    </div>
+                    <div class="control-actions">
+                        <button class="btn btn-primary small" onclick="openActionModal('create_channels')">CREATE</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div>
+                        <div class="control-title">DELETE ALL CHANNELS</div>
+                        <div style="color:#aaa; font-size:0.9rem;">Deletes every channel in the selected guild</div>
+                    </div>
+                    <div class="control-actions">
+                        <button class="btn btn-danger small" onclick="confirmAction('delete_channels')">DELETE ALL</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div>
+                        <div class="control-title">SPAM CHANNELS</div>
+                        <div style="color:#aaa; font-size:0.9rem;">Popup to enter spam message and per-channel count</div>
+                    </div>
+                    <div class="control-actions">
+                        <button class="btn btn-primary small" onclick="openActionModal('spam')">SPAM</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div>
+                        <div class="control-title">KICK ALL MEMBERS</div>
+                        <div style="color:#aaa; font-size:0.9rem;">Popup to enter reason</div>
+                    </div>
+                    <div class="control-actions">
+                        <button class="btn btn-danger small" onclick="openActionModal('kick_all')">KICK ALL</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div>
+                        <div class="control-title">BAN ALL MEMBERS</div>
+                        <div style="color:#aaa; font-size:0.9rem;">One-click ban all</div>
+                    </div>
+                    <div class="control-actions">
+                        <button class="btn btn-danger small" onclick="confirmAction('ban_all')">BAN ALL</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div>
+                        <div class="control-title">AUTO NUKE (FULL POWER)</div>
+                        <div style="color:#ffd700; margin-bottom: 5px; font-size: 0.95rem;">Execute all operations automatically with maximum power!</div>
+                    </div>
+                    <div class="control-actions">
+                        <button class="btn btn-danger" onclick="confirmAction('auto_nuke')">AUTO NUKE NOW</button>
+                    </div>
+                </div>
+
+                <div id="nukeStatus" class="status-box">
+                    <h3>OPERATION RESULT</h3>
+                    <div id="resultContainer"></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Modal markup -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <h3 id="modalTitle">Action</h3>
+            <div id="modalBody">
+                <div class="row" id="rowCount">
+                    <label>Channel Count (1-500)</label>
+                    <input type="number" id="modalChannelCount" min="1" max="500" value="50">
+                </div>
+                <div class="row" id="rowName">
+                    <label>Channel Name</label>
+                    <input type="text" id="modalChannelName" placeholder="ownz-by-kryx">
+                </div>
+                <div class="row" id="rowType">
+                    <label>Channel Type</label>
+                    <select id="modalChannelType">
+                        <option value="text">TEXT</option>
+                        <option value="voice">VOICE</option>
+                    </select>
+                </div>
+                <div class="row" id="rowSpamMsg" style="display:none;">
+                    <label>Spam Message</label>
+                    <textarea id="modalSpamMessage" rows="3">Bye bye bitch! Ownz by kryx!</textarea>
+                </div>
+                <div class="row" id="rowKickReason" style="display:none;">
+                    <label>Kick Reason</label>
+                    <input type="text" id="modalKickReason" placeholder="Reason">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" id="modalCancel">CANCEL</button>
+                <button class="btn btn-primary" id="modalSubmit">RUN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create animated background
+        function createAnimatedBackground() {
+            const bgAnimation = document.getElementById('bgAnimation');
+            
+            // Create floating circles
+            for (let i = 0; i < 5; i++) {
+                const circle = document.createElement('div');
+                circle.className = 'animated-element';
+                circle.style.width = (50 + Math.random() * 200) + 'px';
+                circle.style.height = circle.style.width;
+                circle.style.left = Math.random() * 100 + '%';
+                circle.style.top = Math.random() * 100 + '%';
+                circle.style.animation = `float ${10 + Math.random() * 10}s infinite, pulse-glow ${3 + Math.random() * 2}s infinite`;
+                circle.style.animationDelay = Math.random() * 5 + 's';
+                bgAnimation.appendChild(circle);
+            }
+            
+            // Create particles
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 20) + 's';
+                bgAnimation.appendChild(particle);
+            }
+        }
+        
+        createAnimatedBackground();
+        
+        let currentGuild = null;
+        const userTier = '{{ tier.upper() }}';
+
+        // Tier toggle behavior
+        const btnFree = document.getElementById('btnFree');
+        const btnVip = document.getElementById('btnVip');
+        const tierToggle = document.getElementById('tierToggle');
+
+        function updateToggle() {
+            // initial state
+            if (userTier === 'FREE') {
+                btnFree.classList.add('active');
+                btnVip.classList.remove('active');
+                // Free users can see VIP but not switch
+                btnVip.classList.add('disabled');
+            } else {
+                // VIP or OWNER can switch to free view
+                btnVip.classList.add('active');
+                btnFree.classList.remove('active');
+                btnVip.classList.remove('disabled');
+            }
+        }
+        updateToggle();
+
+        btnFree.addEventListener('click', () => {
+            // any user can switch to free view
+            setView('FREE');
+        });
+        btnVip.addEventListener('click', () => {
+            // only VIP/OWNER can switch to VIP view
+            if (userTier === 'FREE') {
+                // show tooltip briefly
+                const original = btnVip.textContent;
+                btnVip.textContent = 'VIP - LOCKED';
+                setTimeout(()=> btnVip.textContent = original, 1200);
+                return;
+            }
+            setView('VIP');
+        });
+
+        function setView(t) {
+            if (t === 'FREE') {
+                btnFree.classList.add('active');
+                btnVip.classList.remove('active');
+                // Optionally show free UI elements; we keep server template as source of truth.
+                // This is a client-only view switch used for UX.
+            } else {
+                btnVip.classList.add('active');
+                btnFree.classList.remove('active');
+            }
+        }
+
+        function selectGuild() {
+            const id = document.getElementById('guildId').value.trim();
+            if (!id) {
+                alert('Please enter Guild ID');
+                return;
+            }
+            currentGuild = id;
+            const guildInfo = document.getElementById('guildInfo');
+            document.getElementById('guildName').textContent = 'Guild ID: ' + id;
+            document.getElementById('guildMembers').textContent = 'Status: Ready for destruction!';
+            guildInfo.classList.add('show');
+        }
+
+        async function executeNuke() {
+            if (!currentGuild) {
+                alert('Please select a guild first');
+                return;
+            }
+
+            const statusBox = document.getElementById('nukeStatus');
+            statusBox.classList.add('show');
+
+            try {
+                const response = await fetch('/api/nuke/free', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ guild_id: currentGuild })
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    document.getElementById('deletedCh').textContent = data.result.deleted_channels;
+                    document.getElementById('createdCh').textContent = data.result.created_channels;
+                    document.getElementById('spamMsg').textContent = data.result.spam_messages;
+                    document.getElementById('kickedMembers').textContent = data.result.kicked_members;
+                    document.getElementById('bannedMembers').textContent = data.result.banned_members;
+                }
+            } catch (error) {
+                alert('Error: ' + error);
+            }
+        }
+
+        // VIP actions use a modal for inputs now
+        let currentAction = null;
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalChannelCount = document.getElementById('modalChannelCount');
+        const modalChannelName = document.getElementById('modalChannelName');
+        const modalChannelType = document.getElementById('modalChannelType');
+        const modalSpamMessage = document.getElementById('modalSpamMessage');
+        const modalKickReason = document.getElementById('modalKickReason');
+
+        function openActionModal(action) {
+            if (!currentGuild) {
+                alert('Please select a guild first');
+                return;
+            }
+            currentAction = action;
+            // reset
+            document.getElementById('rowCount').style.display = 'none';
+            document.getElementById('rowName').style.display = 'none';
+            document.getElementById('rowType').style.display = 'none';
+            document.getElementById('rowSpamMsg').style.display = 'none';
+            document.getElementById('rowKickReason').style.display = 'none';
+
+            if (action === 'create_channels') {
+                modalTitle.textContent = 'Create Channels';
+                document.getElementById('rowCount').style.display = 'block';
+                document.getElementById('rowName').style.display = 'block';
+                document.getElementById('rowType').style.display = 'block';
+                modalChannelCount.value = 50;
+                modalChannelName.value = 'ownz-by-kryx';
+                modalChannelType.value = 'text';
+            } else if (action === 'spam') {
+                modalTitle.textContent = 'Spam Channels';
+                document.getElementById('rowSpamMsg').style.display = 'block';
+                document.getElementById('rowName').style.display = 'block';
+                modalSpamMessage.value = 'Bye bye bitch! Ownz by kryx!';
+                modalChannelName.value = 'ownz-by-kryx';
+            } else if (action === 'kick_all') {
+                modalTitle.textContent = 'Kick All Members';
+                document.getElementById('rowKickReason').style.display = 'block';
+                modalKickReason.value = 'Nuked by kryx';
+            }
+
+            modalOverlay.style.display = 'flex';
+        }
+
+        document.getElementById('modalCancel').addEventListener('click', () => {
+            modalOverlay.style.display = 'none';
+        });
+
+        document.getElementById('modalSubmit').addEventListener('click', async () => {
+            modalOverlay.style.display = 'none';
+            if (!currentAction) return;
+
+            const payload = {
+                action: currentAction,
+                guild_id: currentGuild
+            };
+
+            if (currentAction === 'create_channels') {
+                payload.channel_count = modalChannelCount.value || 50;
+                payload.channel_name = modalChannelName.value || 'ownz-by-kryx';
+                payload.channel_type = modalChannelType.value || 'text';
+            } else if (currentAction === 'spam') {
+                payload.spam_message = modalSpamMessage.value || 'Nuked by kryx';
+                payload.channel_name = modalChannelName.value || 'ownz-by-kryx';
+            } else if (currentAction === 'kick_all') {
+                payload.kick_reason = modalKickReason.value || 'Nuked by kryx';
+            }
+
+            runVipAction(payload.action, payload);
+        });
+
+        async function confirmAction(action) {
+            if (!currentGuild) { alert('Please select a guild first'); return; }
+            if (!confirm('Are you sure? This is destructive.')) return;
+            runVipAction(action, { action: action, guild_id: currentGuild });
+        }
+
+        async function runVipAction(action, overridePayload) {
+            const statusBox = document.getElementById('nukeStatus');
+            statusBox.classList.add('show');
+
+            const body = overridePayload || {
+                action: action,
+                guild_id: currentGuild,
+                channel_count: document.getElementById('channelCount')?.value || 500,
+                channel_name: document.getElementById('channelName')?.value || 'kryx',
+                channel_type: document.getElementById('channelType')?.value || 'text',
+                spam_message: document.getElementById('spamMessage')?.value || 'Nuked',
+                kick_reason: document.getElementById('kickReason')?.value || 'Nuked'
+            };
+
+            try {
+                const response = await fetch('/api/nuke/vip', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json();
+                showResult(action, data);
+            } catch (err) {
+                alert('Error: ' + err);
+            }
+        }
+
+        function showResult(action, data) {
+            const resultContainer = document.getElementById('resultContainer');
+            const resultMap = {
+                'create_channels': 'Created ' + (data.created || data.created_channels || 0) + ' channels',
+                'delete_channels': 'Deleted ' + (data.deleted || 0) + ' channels',
+                'spam': 'Sent ' + (data.messages_sent || 0) + ' messages',
+                'kick_all': 'Kicked ' + (data.kicked || 0) + ' members',
+                'ban_all': 'Banned ' + (data.banned || 0) + ' members',
+                'auto_nuke': 'Auto nuke complete! Duration: ' + (data.duration || 'N/A')
+            };
+
+            const resultText = resultMap[action] || JSON.stringify(data);
+            const resultItem = document.createElement('div');
+            resultItem.className = 'result-item';
+            resultItem.textContent = resultText;
+            resultContainer.appendChild(resultItem);
+        }
+
+        // show loading overlay when invite/authorize is clicked
+        const overlay = document.getElementById('overlayLoading');
+        const inviteAnchor = document.getElementById('inviteBtn');
+        inviteAnchor.addEventListener('click', function(e){
+            // open in same tab to show overlay
+            e.preventDefault();
+            const url = this.href;
+            overlay.style.display = 'flex';
+            document.getElementById('overlayText').textContent = 'Opening Discord authorization...';
+            setTimeout(()=> { window.location.href = url; }, 600);
+        });
+
+    </script>
+</body>
+</html>
