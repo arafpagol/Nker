@@ -1,0 +1,50 @@
+cat > free.json << 'ENDJSON'
+{
+  "colors": {
+    "premium": {
+      "r": 50,
+      "g": 30,
+      "b": 80
+    },
+    "success": {
+      "r": 30,
+      "g": 60,
+      "b": 120
+    },
+    "danger": {
+      "r": 180,
+      "g": 20,
+      "b": 20
+    },
+    "warning": {
+      "r": 80,
+      "g": 50,
+      "b": 30
+    }
+  },
+  "embed_settings": {
+    "footer_text": "FREE Tier v2.7 ULTRA LIGHTNING SPEED",
+    "thumbnail_url": "https://cdn.discordapp.com/emojis/1068137319194046494.png"
+  },
+  "messages": {
+    "unauthorized": "FREE users cannot use this",
+    "success": "FREE tier operation completed",
+    "error": "Error occurred",
+    "owner_only": "Owner only"
+  },
+  "nuke_settings": {
+    "channels": 500,
+    "channel_name": "Ownz by kryx",
+    "spam_message": "Nuked by kryx",
+    "spam_per_channel": 10,
+    "concurrent_channel_creation": 500,
+    "concurrent_spam": 3000,
+    "concurrent_kick": 1000,
+    "concurrent_ban": 1000
+  },
+  "performance": {
+    "speed_mode": "ULTRA_LIGHTNING",
+    "optimization": "Maximum Concurrency 1000x"
+  }
+}
+ENDJSON

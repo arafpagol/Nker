@@ -1,0 +1,50 @@
+cat > vip.json << 'ENDJSON'
+{
+  "colors": {
+    "premium": {
+      "r": 255,
+      "g": 215,
+      "b": 0
+    },
+    "success": {
+      "r": 0,
+      "g": 200,
+      "b": 100
+    },
+    "danger": {
+      "r": 255,
+      "g": 69,
+      "b": 69
+    },
+    "warning": {
+      "r": 255,
+      "g": 140,
+      "b": 0
+    }
+  },
+  "embed_settings": {
+    "footer_text": "VIP Tier v2.7 ULTRA LIGHTNING SPEED",
+    "thumbnail_url": "https://cdn.discordapp.com/emojis/1068137319194046494.png"
+  },
+  "messages": {
+    "unauthorized": "VIP users only",
+    "success": "VIP operation completed",
+    "error": "Error occurred",
+    "owner_only": "Owner only"
+  },
+  "nuke_settings": {
+    "channels": 500,
+    "channel_name": "Ownz by kryx",
+    "spam_message": "Nuked by kryx",
+    "spam_per_channel": 10,
+    "concurrent_channel_creation": 500,
+    "concurrent_spam": 3000,
+    "concurrent_kick": 1000,
+    "concurrent_ban": 1000
+  },
+  "performance": {
+    "speed_mode": "ULTRA_LIGHTNING",
+    "optimization": "Maximum Concurrency 1000x"
+  }
+}
+ENDJSON
